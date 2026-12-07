@@ -18,13 +18,6 @@ var STU_CALENDAR_ON=true;
 // ---------- Book a date (booking calendar) ----------
 (()=>{
   const root=document.getElementById("bc"); if(!root) return;
-  // "Dates left" banner. YEAR_LIMITS = full days Stu will take that year; YEAR_BOOKED = weddings booked so far (Claude updates this with every new booking).
-  const YEAR_LIMITS={2027:53};
-  const YEAR_BOOKED={2027:52};
-  (()=>{const y=Object.keys(YEAR_LIMITS).map(Number).filter(v=>v>=new Date().getFullYear()).sort()[0]; if(!y) return;
-    const left=Math.max(0,YEAR_LIMITS[y]-(YEAR_BOOKED[y]||0)), bk=YEAR_BOOKED[y]||0, el=document.createElement("div"); el.className="bc-banner"; el.setAttribute("role","status");
-    el.innerHTML=left>0?'<b>Love my work? Just '+left+' full-day date'+(left===1?'':'s')+' left for '+y+'</b><span>'+bk+' couples have already said yes for '+y+'</span><button type="button" class="bc-jump" data-y="'+y+'">See '+y+' dates &rarr;</button>':'<b>My '+y+' full-day dates are now all booked</b><span>I\'d love to hear about your '+(y+1)+' plans</span><button type="button" class="bc-jump" data-y="'+(y+1)+'">See '+(y+1)+' dates &rarr;</button>';
-    root.insertBefore(el,root.firstChild);})();
   // Packages, prices and rules carried over from the Booking Calendar artifact.
   const PACKAGES=[
     {name:"ESSENTIALS",price:2250,mid:2000,seasOff:350,popular:true,hours:"10 hours coverage",inc:["You choose the start and finish time","Pre wedding video call","10 hours consecutive coverage","600+ beautifully edited images","Private online gallery & gallery slideshow","30 preview images within 24 hours \"Happy One Day Married\"","Travel up to two hours","Fully insured with Public Liability"]},
