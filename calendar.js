@@ -5,7 +5,7 @@
    python3 tools/sync_crm_calendar.py <crm index.html> and republish the CRM, so both always look and work the same.
    availability.js (the view-only calendar) reads BOOKED, ELOPE_ONE, CLOSED, SCHOOL_CLOSED, OWN_CLOSED, FAMILY and FAMILY_BLOCK_DAYS from this file, so keep those names and their one-line format. */
 // ON/OFF SWITCH: false = the calendar shows nothing anywhere it's embedded (the code, dates and CRM copy are untouched). Set to true to switch it back on.
-var STU_CALENDAR_ON=false;
+var STU_CALENDAR_ON=true;
 (function(){
   if(!STU_CALENDAR_ON){var h0=document.getElementById("stu-calendar");if(h0)h0.innerHTML="";return;}
   var host=document.getElementById("stu-calendar");
