@@ -29,7 +29,7 @@
     ".stp-av .av-day.avail{background:var(--avail-bg);color:var(--avail);font-weight:600}",
     ".stp-av .av-day.booked{background:var(--booked-bg);color:var(--booked);text-decoration:line-through}",
     ".stp-av .av-day.closed{background:var(--closed-bg);color:var(--closed);text-decoration:line-through}",
-    ".stp-av .av-day.elope{background:var(--elope-bg);color:var(--elope);font-weight:600;box-shadow:inset 0 0 0 1px #D8C493}",
+    ".stp-av .av-day.elope{background:linear-gradient(135deg,var(--avail-bg) 50%,var(--booked-bg) 50%);color:var(--ink);font-weight:600}",
     ".stp-av .av-day.today{box-shadow:inset 0 0 0 2px var(--ink)}",
     ".stp-av .av-legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:14px;font-size:12px;color:var(--ink2)}",
     ".stp-av .av-legend span{display:inline-flex;align-items:center;gap:6px}",
@@ -46,7 +46,7 @@
     '<button type="button" class="av-nav" id="avNext" aria-label="Next month">&#8250;</button></div>'+
     '<span class="av-vh" id="avLive" aria-live="polite"></span>'+
     '<div class="av-grid" id="avDow"></div><div class="av-grid" id="avGrid" role="grid"></div>'+
-    '<div class="av-legend"><span><i class="av-dot" style="background:var(--avail-bg);box-shadow:inset 0 0 0 1px var(--avail)"></i>Available</span><span><i class="av-dot" style="background:var(--booked)"></i>Booked</span><span><i class="av-dot" style="background:var(--closed-bg)"></i>Closed</span><span class="av-el"><span><i class="av-dot" style="background:var(--elope-bg);box-shadow:inset 0 0 0 1px #C9AE6E"></i>Room for one more Elope</span><small>Depending on your ceremony time and location</small></span></div>'+
+    '<div class="av-legend"><span><i class="av-dot" style="background:var(--avail-bg);box-shadow:inset 0 0 0 1px var(--avail)"></i>Available</span><span><i class="av-dot" style="background:var(--booked)"></i>Booked</span><span><i class="av-dot" style="background:var(--closed-bg)"></i>Closed</span><span class="av-el"><span><i class="av-dot" style="background:linear-gradient(135deg,var(--avail-bg) 50%,var(--booked) 50%);box-shadow:inset 0 0 0 1px var(--avail)"></i>Available for an elope, dependent on ceremony time</span></span></div>'+
     '<p class="av-msg" id="avMsg" hidden></p></div>';
   var $=function(id){return document.getElementById(id);};
   $("avDow").innerHTML=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(d){return '<div class="av-dow">'+d+'</div>';}).join("");
@@ -72,7 +72,7 @@
     if(k===key(today)||D.hol.has(k)||D.closed.some(function(c){return dt.getMonth()===c[0]&&dt.getDate()===c[1];}))return "closed";
     return "avail";
   }
-  var LABEL={elope:"Booked, with room for one more Elope depending on your ceremony time and location",past:"",booked:"Booked",closed:"Closed",avail:"Available","":""};
+  var LABEL={elope:"Available for an elope, dependent on ceremony time",past:"",booked:"Booked",closed:"Closed",avail:"Available","":""};
   function render(){
     var minM=new Date(today.getFullYear(),today.getMonth(),1),maxM=new Date(lastY,11,1);
     if(month<minM)month=new Date(minM); if(month>maxM)month=new Date(maxM);
