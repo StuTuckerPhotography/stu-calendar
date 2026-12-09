@@ -39,7 +39,7 @@ def main(src, out):
             recs[rid] = v
     couples = []
     for rid, v in recs.items():
-        if v.get("hide") or not str(v.get("date", "")).startswith("20"):
+        if v.get("hide") or v.get("archived") or not str(v.get("date", "")).startswith("20"):
             continue
         name = (v.get("show") or "").strip() or (str(v.get("name", "")).strip().split(" ")[0] if v.get("name") else "")
         if not name:
