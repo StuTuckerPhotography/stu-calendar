@@ -3,7 +3,7 @@
 
 Usage: python3 tools/progress_json.py <folder of editProgress JSON files> [progress.json]
 The folder is what ArtifactData list (collection "editProgress", out_dir=...) saves: one JSON file per record.
-Only public details go out: names shown on the website (first name if none set), date, venue, package and which stages are done.
+Only public details go out: names shown on the website (first name if none set), date, venue and which stages are done.
 """
 import json, sys, os, glob, datetime
 
@@ -31,7 +31,7 @@ def main(src, out):
         if not name:
             continue
         done = [bool((v.get("steps") or {}).get(k)) for k, _ in steps]
-        couples.append({"n": name, "d": v["date"], "v": (v.get("venue") or "").strip(), "p": (v.get("pkg") or "").strip(), "done": done})
+        couples.append({"n": name, "d": v["date"], "v": (v.get("venue") or "").strip(), "done": done})
     couples.sort(key=lambda c: (c["d"], c["n"]))
     data = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "steps": [l for _, l in steps], "couples": couples}
     with open(out, "w") as fh:
