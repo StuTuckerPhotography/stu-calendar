@@ -34,10 +34,15 @@
     box.appendChild(el("p","sp-note","Find your wedding to see how far along your photos and films are."));
     var list=el("div");box.appendChild(list);
     var today=new Date().toISOString().slice(0,10);
+    var durs=J.durs||[];
+    // while a stage is being worked on after the wedding, the bar edges forward inside that stage (never more than three quarters of it)
+    function creep(c,done){var nx=done.indexOf(false);if(nx<0||!durs[nx]||c.d>=today)return 0;
+      var from=Date.parse((c.s&&c.s>c.d?c.s:c.d)+"T00:00:00Z"),days=(Date.now()-from)/864e5;if(!(days>0))return 0;
+      return 0.75*Math.min(1,days/durs[nx]);}
     function draw(q){list.innerHTML="";var mo="",n=0;
       C.forEach(function(c){var hay=(c.n+" "+(c.v||"")+" "+nice(c.d)+" "+c.d).toLowerCase();if(q&&hay.indexOf(q)<0)return;n++;
         var m=c.d.slice(0,7);if(m!==mo){mo=m;list.appendChild(el("div","sp-mo",MON[+m.slice(5,7)-1]+" "+m.slice(0,4)));}
-        var done=(c.done||[]),k=done.filter(Boolean).length,pc=steps.length?Math.round(k/steps.length*100):0;
+        var done=(c.done||[]),k=done.filter(Boolean).length,pc=steps.length?Math.round((k+creep(c,done))/steps.length*100):0;
         var cd=el("div","sp-c"),h=el("div","sp-h");h.appendChild(el("span","sp-n",c.n));h.appendChild(el("span","sp-d",[nice(c.d),c.v].filter(Boolean).join(" \u00b7 ")));h.appendChild(el("span","sp-p",pc+"%"));cd.appendChild(h);
         var t=el("div","sp-t");t.setAttribute("role","progressbar");t.setAttribute("aria-valuemin","0");t.setAttribute("aria-valuemax","100");t.setAttribute("aria-valuenow",pc);t.setAttribute("aria-label",c.n+" "+pc+"% complete");
         var fl=el("div","sp-f");fl.style.width="0%";t.appendChild(fl);cd.appendChild(t);setTimeout(function(){fl.style.width=pc+"%";},30);
