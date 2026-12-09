@@ -13,24 +13,12 @@ DEFAULT_STEPS = [("form","Schedule form submission"), ("call","Pre-wedding call"
 # (never more than three quarters of that stage's share). Earlier stages never creep.
 CREEP_FROM = "cull"
 
-# Average turnaround shown at the top of the page: wedding day to the Delivery tick, over weddings delivered in the
-# last 12 months. Until at least MIN_DELIVERED weddings have been delivered that way, the 10-week aim is shown instead.
-AIM_WEEKS, MAX_WEEKS, MIN_DELIVERED = 10, 20, 3
+# Average gallery turnaround shown at the top of the page. Worked out from Stu's gallery emails compared with each
+# couple's wedding date (54 weddings from February to November 2026, average 21.8 days). Update when re-checked.
+GALLERY_WEEKS, GALLERY_BASED_ON = 3, 54
 
 def turnaround(recs):
-    today = datetime.date.today()
-    gaps = []
-    for v in recs.values():
-        d = (v.get("steps") or {}).get("delivery")
-        try:
-            wd, dd = datetime.date.fromisoformat(v["date"]), datetime.date.fromisoformat(str(d)[:10])
-        except Exception:
-            continue
-        if dd >= wd and (today - dd).days <= 365:
-            gaps.append((dd - wd).days)
-    if len(gaps) >= MIN_DELIVERED:
-        return {"weeks": max(1, round(sum(gaps) / len(gaps) / 7)), "n": len(gaps), "max": MAX_WEEKS, "aim": False}
-    return {"weeks": AIM_WEEKS, "n": len(gaps), "max": MAX_WEEKS, "aim": True}
+    return {"weeks": GALLERY_WEEKS, "n": GALLERY_BASED_ON}
 
 def load(path):
     d = json.load(open(path))
