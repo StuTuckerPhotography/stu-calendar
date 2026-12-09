@@ -41,6 +41,7 @@
       ta.appendChild(el("p","sp-ta-k","Average gallery turnaround"));
       ta.appendChild(el("p","sp-ta-w",T.weeks+" weeks"));
       ta.appendChild(el("p","sp-ta-l","Couples are receiving their galleries on average "+T.weeks+" weeks after their wedding."));
+      ta.appendChild(el("p","sp-ta-d","My aim is to have every gallery ready within 8 weeks, so please treat this as a guide rather than a promise. Wedding films can take a little longer."));
       box.appendChild(ta);}
     var f=el("input","sp-find");f.type="search";f.placeholder="Search your names, venue or wedding date";f.setAttribute("aria-label","Find your wedding");box.appendChild(f);
     box.appendChild(el("p","sp-note","Find your wedding to see how far along your photos and films are."));
