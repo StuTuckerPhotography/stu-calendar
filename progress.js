@@ -6,7 +6,7 @@
   var host=document.getElementById("stu-progress");
   if(!host){host=document.createElement("div");host.id="stu-progress";var s=document.currentScript;if(s&&s.parentNode)s.parentNode.insertBefore(host,s);else document.body.appendChild(host);}
   var MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
-  var css=".sp{--ink:#373737;--soft:#6f6a60;--line:#E6E2D5;--bg:#F9F7F1;--fill:#373737;font-family:inherit;color:var(--ink);max-width:760px;margin:0 auto;box-sizing:border-box}"+
+  var css=".sp{--ink:#373737;--soft:#6f6a60;--line:#E6E2D5;--bg:#F9F7F1;--fill:#3E5A44;font-family:inherit;color:var(--ink);max-width:760px;margin:0 auto;box-sizing:border-box}"+
     ".sp *{box-sizing:border-box}"+
     ".sp-find{display:block;width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);margin:0 0 6px}"+
     ".sp-note{font-size:13px;color:var(--soft);margin:0 0 18px;text-align:center}"+
