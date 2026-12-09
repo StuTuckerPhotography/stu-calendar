@@ -21,6 +21,12 @@
     ".sp-s{font-size:13px;color:var(--soft)}.sp-s b{color:var(--ink);font-weight:600}"+
     ".sp-dots{display:flex;gap:4px;margin-top:10px}.sp-dots i{flex:1;height:3px;border-radius:2px;background:var(--line)}.sp-dots i.on{background:var(--fill)}"+
     ".sp-empty{text-align:center;color:var(--soft);font-size:14px;padding:20px 0}"+
+    ".sp-ta{background:#fff;border:1px solid var(--line);border-radius:4px;padding:18px 18px 14px;margin:0 0 22px;text-align:center}"+
+    ".sp-ta-k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}"+
+    ".sp-ta-w{font-size:30px;line-height:1.1;margin:0 0 4px}"+
+    ".sp-ta-l{font-size:14px;color:var(--soft);margin:0 0 12px}"+
+    ".sp-ta-s{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:4px}"+
+    ".sp-ta-d{font-size:12px;line-height:1.5;color:var(--soft);margin:12px 0 0}"+
     ".sp-up{font-size:12px;color:var(--soft);text-align:center;margin-top:18px}";
   var st=document.createElement("style");st.textContent=css;host.appendChild(st);
   var box=document.createElement("div");box.className="sp";host.appendChild(box);
@@ -30,6 +36,15 @@
   fetch(SRC+"?v="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(J){
     var steps=J.steps||[],C=(J.couples||[]).slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});
     box.innerHTML="";
+    var T=J.turnaround;
+    if(T&&T.weeks){var tmax=T.max||20,ta=el("div","sp-ta"),asOf=nice(new Date().toISOString().slice(0,10));
+      ta.appendChild(el("p","sp-ta-k",T.aim?"Gallery turnaround":"Average gallery turnaround"));
+      ta.appendChild(el("p","sp-ta-w",T.weeks+" weeks"));
+      ta.appendChild(el("p","sp-ta-l",T.aim?"As of "+asOf+", I'm aiming to deliver galleries within "+T.weeks+" weeks of the wedding.":"As of "+asOf+", couples are receiving their galleries on average "+T.weeks+" weeks after their wedding."));
+      var tt=el("div","sp-t"),tf=el("div","sp-f");tt.setAttribute("role","img");tt.setAttribute("aria-label",T.weeks+" weeks out of up to "+tmax+" weeks");tf.style.width=Math.min(100,T.weeks/tmax*100)+"%";tt.appendChild(tf);ta.appendChild(tt);
+      var sc=el("div","sp-ta-s");sc.appendChild(el("span",null,"Wedding day"));sc.appendChild(el("span",null,tmax+" weeks"));ta.appendChild(sc);
+      ta.appendChild(el("p","sp-ta-d",(T.aim?"This is my current aim, so please treat it as a guide rather than a promise.":"This is an average across the weddings I've delivered over the last 12 months, so please treat it as a guide rather than a promise.")+" Busy times of year can take longer, and your contract sets out the full timescale of up to "+tmax+" weeks."));
+      box.appendChild(ta);}
     var f=el("input","sp-find");f.type="search";f.placeholder="Search your names, venue or wedding date";f.setAttribute("aria-label","Find your wedding");box.appendChild(f);
     box.appendChild(el("p","sp-note","Find your wedding to see how far along your photos and films are."));
     var list=el("div");box.appendChild(list);

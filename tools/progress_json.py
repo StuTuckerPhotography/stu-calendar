@@ -13,6 +13,25 @@ DEFAULT_STEPS = [("form","Schedule form submission"), ("call","Pre-wedding call"
 # (never more than three quarters of that stage's share). Earlier stages never creep.
 CREEP_FROM = "cull"
 
+# Average turnaround shown at the top of the page: wedding day to the Delivery tick, over weddings delivered in the
+# last 12 months. Until at least MIN_DELIVERED weddings have been delivered that way, the 10-week aim is shown instead.
+AIM_WEEKS, MAX_WEEKS, MIN_DELIVERED = 10, 20, 3
+
+def turnaround(recs):
+    today = datetime.date.today()
+    gaps = []
+    for v in recs.values():
+        d = (v.get("steps") or {}).get("delivery")
+        try:
+            wd, dd = datetime.date.fromisoformat(v["date"]), datetime.date.fromisoformat(str(d)[:10])
+        except Exception:
+            continue
+        if dd >= wd and (today - dd).days <= 365:
+            gaps.append((dd - wd).days)
+    if len(gaps) >= MIN_DELIVERED:
+        return {"weeks": max(1, round(sum(gaps) / len(gaps) / 7)), "n": len(gaps), "max": MAX_WEEKS, "aim": False}
+    return {"weeks": AIM_WEEKS, "n": len(gaps), "max": MAX_WEEKS, "aim": True}
+
 def load(path):
     d = json.load(open(path))
     return d.get("data", d) if isinstance(d, dict) and "data" in d and isinstance(d["data"], dict) else d
@@ -39,7 +58,7 @@ def main(src, out):
         since = max(ticks + [v["date"]])
         couples.append({"n": name, "d": v["date"], "v": (v.get("venue") or "").strip(), "done": done, "s": since})
     couples.sort(key=lambda c: (c["d"], c["n"]))
-    data = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "steps": [l for _, l in steps], "creepFrom": next((i for i, (k, _) in enumerate(steps) if k == CREEP_FROM), len(steps)), "couples": couples}
+    data = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "steps": [l for _, l in steps], "turnaround": turnaround(recs), "creepFrom": next((i for i, (k, _) in enumerate(steps) if k == CREEP_FROM), len(steps)), "couples": couples}
     with open(out, "w") as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"{len(couples)} couples, {len(steps)} stages -> {out}")
