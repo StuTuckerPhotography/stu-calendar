@@ -9,9 +9,9 @@ import json, sys, os, glob, datetime
 
 DEFAULT_STEPS = [("form","Schedule form submission"), ("call","Pre-wedding call"), ("files","File structures"), ("bags","Bags packed"), ("day","Wedding day shooting"), ("backup","1st back up"), ("backup2","2nd back up"), ("hodm","Happy One Day Married previews"), ("cull","Culling"), ("colour","Colour editing"), ("bw","Black and white editing"), ("gcreate","Gallery creation"), ("export","Export"), ("upload","Upload to gallery"), ("brochure","Brochure creation"), ("delivery","Delivery")]
 
-# Typical days each stage takes, used only to let the bar creep within the stage being worked on
-# (up to three quarters of that stage's share). Stages before the wedding never creep.
-DUR = {"backup":1,"backup2":2,"hodm":3,"cull":5,"colour":14,"bw":5,"gcreate":3,"export":2,"upload":2,"brochure":3,"delivery":3}
+# The bar creeps on 0.5% every 3 days while a stage from Culling onwards is being worked on
+# (never more than three quarters of that stage's share). Earlier stages never creep.
+CREEP_FROM = "cull"
 
 def load(path):
     d = json.load(open(path))
@@ -39,7 +39,7 @@ def main(src, out):
         since = max(ticks + [v["date"]])
         couples.append({"n": name, "d": v["date"], "v": (v.get("venue") or "").strip(), "done": done, "s": since})
     couples.sort(key=lambda c: (c["d"], c["n"]))
-    data = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "steps": [l for _, l in steps], "durs": [DUR.get(k, 0) for k, _ in steps], "couples": couples}
+    data = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "steps": [l for _, l in steps], "creepFrom": next((i for i, (k, _) in enumerate(steps) if k == CREEP_FROM), len(steps)), "couples": couples}
     with open(out, "w") as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"{len(couples)} couples, {len(steps)} stages -> {out}")
