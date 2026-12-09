@@ -7,8 +7,7 @@ Only public details go out: names shown on the website (first name if none set),
 """
 import json, sys, os, glob, datetime
 
-DEFAULT_STEPS = [("form","Schedule form received"),("day","Wedding day"),("backup","Photos backed up"),
-                 ("cull","Photos chosen"),("edit","Editing"),("check","Final checks"),("gallery","Gallery sent")]
+DEFAULT_STEPS = [("form","Schedule form submission"), ("call","Pre-wedding call"), ("files","File structures"), ("bags","Bags packed"), ("day","Wedding day shooting"), ("backup","1st back up"), ("backup2","2nd back up"), ("hodm","Happy One Day Married previews"), ("cull","Culling"), ("colour","Colour editing"), ("bw","Black and white editing"), ("gcreate","Gallery creation"), ("export","Export"), ("upload","Upload to gallery"), ("brochure","Brochure creation"), ("delivery","Delivery")]
 
 def load(path):
     d = json.load(open(path))
@@ -34,7 +33,7 @@ def main(src, out):
         done = [bool((v.get("steps") or {}).get(k)) for k, _ in steps]
         couples.append({"n": name, "d": v["date"], "v": (v.get("venue") or "").strip(), "p": (v.get("pkg") or "").strip(), "done": done})
     couples.sort(key=lambda c: (c["d"], c["n"]))
-    data = {"updated": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "steps": [l for _, l in steps], "couples": couples}
+    data = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "steps": [l for _, l in steps], "couples": couples}
     with open(out, "w") as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"{len(couples)} couples, {len(steps)} stages -> {out}")
