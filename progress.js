@@ -27,9 +27,9 @@
     ".sp-ta-l{font-size:14px;color:var(--soft);margin:0}"+
     ".sp-ta-s{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:4px}"+
     ".sp-ta-d{font-size:12px;line-height:1.5;color:var(--soft);margin:12px 0 0}"+
-    ".sp-pz{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid #B9A77E;border-radius:4px;padding:16px 18px;margin:0 0 22px}"+
+    ".sp-pz{display:flex;gap:14px;align-items:flex-start;background:#FFF9F8;border:2px solid #B3261E;border-radius:4px;padding:16px 18px;margin:0 0 22px}"+
     ".sp-pz svg{flex:none;margin-top:2px}"+
-    ".sp-pz-k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:0 0 4px}"+
+    ".sp-pz-k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#B3261E;margin:0 0 4px}"+
     ".sp-pz-h{font-size:20px;line-height:1.25;margin:0 0 6px}"+
     ".sp-pz-p{font-size:14px;line-height:1.5;color:var(--soft);margin:0}"+
     ".sp-pz-n{font-size:14px;line-height:1.5;font-style:italic;margin:8px 0 0}"+
@@ -57,7 +57,7 @@
     // editing pause (holidays, days off): a note at the top, and the bars stop edging on until Stu is back
     var P=J.pause&&J.pause.since&&J.pause.since<=today&&!(J.pause.back&&J.pause.back<=today)?J.pause:null;
     if(P){var pz=el("div","sp-pz");pz.setAttribute("role","status");
-      pz.innerHTML='<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#F3EEDF"/><rect x="12" y="10.5" width="3.4" height="13" rx="1.2" fill="#7A6A45"/><rect x="18.6" y="10.5" width="3.4" height="13" rx="1.2" fill="#7A6A45"/></svg>';
+      pz.innerHTML='<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#FBE3E1"/><rect x="12" y="10.5" width="3.4" height="13" rx="1.2" fill="#B3261E"/><rect x="18.6" y="10.5" width="3.4" height="13" rx="1.2" fill="#B3261E"/></svg>';
       var pt=el("div");pt.appendChild(el("p","sp-pz-k","Editing paused"));
       pt.appendChild(el("p","sp-pz-h",P.back?"Back editing on "+longDay(P.back):"Taking a short break"));
       pt.appendChild(el("p","sp-pz-p","I'm taking a little time away from my desk"+(P.back?" and will be back editing on "+longDay(P.back):"")+". Your place in the queue is safe and nothing is lost. Your progress will pick up again as soon as I'm back."));
