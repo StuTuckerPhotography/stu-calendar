@@ -80,10 +80,11 @@
         var cd=el("div","sp-c"+(paused?" pz":"")),h=el("div","sp-h");h.appendChild(el("span","sp-n",c.n));h.appendChild(el("span","sp-d",[nice(c.d),c.v].filter(Boolean).join(" \u00b7 ")));h.appendChild(el("span","sp-p",pc+"%"));cd.appendChild(h);
         var t=el("div","sp-t");t.setAttribute("role","progressbar");t.setAttribute("aria-valuemin","0");t.setAttribute("aria-valuemax","100");t.setAttribute("aria-valuenow",pc);t.setAttribute("aria-label",c.n+" "+pc+"% complete");
         var fl=el("div","sp-f");fl.style.width="0%";t.appendChild(fl);cd.appendChild(t);setTimeout(function(){fl.style.width=pc+"%";},30);
-        var s=el("div","sp-s"),next=-1;for(var i=0;i<steps.length;i++)if(!done[i]){next=i;break;}
+        // "Now" shows the last stage Stu has ticked (the one they're on), not the one coming next
+        var s=el("div","sp-s"),next=0;for(var i=steps.length-1;i>=0;i--)if(done[i]){next=i;break;}
         if(pc===100){s.appendChild(el("b",null,"All done and delivered"));}
         else if(c.d>today&&k===0){s.appendChild(el("b",null,"Coming up"));s.appendChild(document.createTextNode(" \u00b7 I can't wait for your day"));}
-        else if(paused){s.appendChild(el("span","sp-tag","Paused"));s.appendChild(document.createTextNode((steps[next]||"")+(P.back?" picks up again on "+longDay(P.back):" picks up again when I'm back")));}
+        else if(paused){s.appendChild(el("span","sp-tag","Paused"));s.appendChild(document.createTextNode((steps[next]||"")+(P.back?" \u00b7 back on "+longDay(P.back):"")));}
         else{s.appendChild(el("b",null,"Now "));s.appendChild(document.createTextNode(steps[next]||""));}
         cd.appendChild(s);
         var dots=el("div","sp-dots");steps.forEach(function(lbl,i){var d=el("i",done[i]?"on":"");d.title=lbl;dots.appendChild(d);});cd.appendChild(dots);
