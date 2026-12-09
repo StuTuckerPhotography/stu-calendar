@@ -13,9 +13,9 @@ DEFAULT_STEPS = [("form","Schedule form submission"), ("call","Pre-wedding call"
 # (never more than three quarters of that stage's share). Earlier stages never creep.
 CREEP_FROM = "cull"
 
-# Average gallery turnaround shown at the top of the page. Worked out from Stu's gallery emails compared with each
+# Average gallery turnaround shown at the top of the page. Stu chose "4 to 5" weeks (Dec 2026), reflecting recent weddings
 # couple's wedding date (54 weddings from February to November 2026, average 21.8 days). Update when re-checked.
-GALLERY_WEEKS, GALLERY_BASED_ON = 3, 54
+GALLERY_WEEKS, GALLERY_BASED_ON = "4 to 5", 54
 
 def turnaround(recs):
     return {"weeks": GALLERY_WEEKS, "n": GALLERY_BASED_ON}
