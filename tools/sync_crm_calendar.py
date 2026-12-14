@@ -15,6 +15,7 @@ The only differences the CRM keeps on purpose:
   * no GoatCounter visit counting
   * no jump to the website's thank-you page after sending
   * the in-use switch is set live from the CRM's Website calendar switches panel
+  * every date shows its colour straight away (the website hides them until a date is tapped)
 """
 import json, re, sys, pathlib
 
@@ -61,6 +62,10 @@ logic = logic.replace(hol.group(0), """
 bk = re.search(r"\n  const BOOKED=new Set\(\[[^\n]*", logic)
 if not bk: sys.exit("sync stopped: BOOKED line not found")
 logic = logic.replace(bk.group(0), '\n  const BOOKED=new Set((window.BV_CAL||[]).map(([d])=>d.slice(0,4)+"-"+d.slice(4,6)+"-"+d.slice(6,8)));  // the CRM\'s own bookings list')
+
+hu = re.search(r'const HIDE_UNTIL_CLICK=(true|false);', logic)
+if not hu: sys.exit("sync stopped: HIDE_UNTIL_CLICK line not found")
+logic = logic.replace(hu.group(0), 'const HIDE_UNTIL_CLICK=false;', 1)   # the CRM is Stu's own view: always show every date's colour
 
 sd = re.search(r'const CALENDAR_IN_USE=(true|false);', logic)
 if not sd: sys.exit("sync stopped: CALENDAR_IN_USE line not found")

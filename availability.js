@@ -1,5 +1,6 @@
 /* Stu Tucker Photography - availability calendar (view only).
-   Just the calendar: available, booked and closed dates, plus booked dates with room for one more Elope. No packages, prices or enquiry form.
+   Just the calendar. Every future date looks the same until a couple taps it, then it shows whether that date is available or spoken for
+   (booked dates with room for one more Elope say so). No packages, prices or enquiry form.
    Loaded on the website by:
      <div id="stu-availability"></div><script src="https://stutuckerphotography.github.io/stu-calendar/availability.js"></script>
    The dates are read live from calendar.js (BOOKED, closed dates, holidays and family shoots), so it never needs updating
@@ -31,6 +32,18 @@
     ".stp-av .av-day.closed{background:var(--closed-bg);color:var(--closed);text-decoration:line-through}",
     ".stp-av .av-day.elope{background:linear-gradient(135deg,var(--avail-bg) 50%,var(--booked-bg) 50%);color:var(--ink);font-weight:600}",
     ".stp-av .av-day.today{box-shadow:inset 0 0 0 2px var(--ink)}",
+    ".stp-av button.av-day{border:0;font:inherit;font-size:13px;padding:0;margin:0;min-height:0;width:auto;height:auto;cursor:pointer;line-height:1}",
+    ".stp-av .av-day.plain{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--rule)}",
+    ".stp-av .av-day.plain:hover{box-shadow:inset 0 0 0 1px var(--ink)}",
+    ".stp-av .av-day.sel{outline:2px solid var(--ink);outline-offset:-2px}",
+    ".stp-av button.av-day:focus-visible{outline:2px solid var(--ink);outline-offset:1px}",
+    ".stp-av .av-tap{margin:0 0 12px;text-align:center;font-size:15px;font-weight:600;color:var(--ink)}",
+    ".stp-av .av-res{margin:14px 0 0;padding:12px 14px;border-radius:10px;text-align:center}",
+    ".stp-av .av-res b,.stp-av .av-res span,.stp-av .av-tap{text-align:center}",
+    ".stp-av .av-res b{display:block;font-size:17px;line-height:1.35}",
+    ".stp-av .av-res span{display:block;font-size:13px;margin-top:4px}",
+    ".stp-av .av-res.yes{background:var(--avail-bg);color:var(--avail)}",
+    ".stp-av .av-res.no{background:var(--booked-bg);color:var(--booked)}",
     ".stp-av .av-legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:14px;font-size:12px;color:var(--ink2)}",
     ".stp-av .av-legend span{display:inline-flex;align-items:center;gap:6px}",
     ".stp-av .av-legend .av-el{flex-basis:100%;flex-direction:column;gap:2px}",
@@ -41,12 +54,12 @@
   ].join("\n");
   document.head.appendChild(st);
   var MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
-  host.innerHTML='<div class="stp-av"><div class="av-head"><button type="button" class="av-nav" id="avPrev" aria-label="Previous month">&#8249;</button>'+
+  host.innerHTML='<div class="stp-av"><p class="av-tap">Tap your wedding date to check if I\u2019m free</p><div class="av-head"><button type="button" class="av-nav" id="avPrev" aria-label="Previous month">&#8249;</button>'+
     '<span class="av-msel"><select class="av-sel" id="avM" aria-label="Month"></select><select class="av-sel" id="avY" aria-label="Year"></select></span>'+
     '<button type="button" class="av-nav" id="avNext" aria-label="Next month">&#8250;</button></div>'+
     '<span class="av-vh" id="avLive" aria-live="polite"></span>'+
     '<div class="av-grid" id="avDow"></div><div class="av-grid" id="avGrid" role="grid"></div>'+
-    '<div class="av-legend"><span><i class="av-dot" style="background:var(--avail-bg);box-shadow:inset 0 0 0 1px var(--avail)"></i>Available</span><span><i class="av-dot" style="background:var(--booked)"></i>Booked</span><span><i class="av-dot" style="background:var(--closed-bg)"></i>Closed</span><span class="av-el"><span><i class="av-dot" style="background:linear-gradient(135deg,var(--avail-bg) 50%,var(--booked) 50%);box-shadow:inset 0 0 0 1px var(--avail)"></i>Available for an elope, dependent on ceremony time</span></span></div>'+
+    '<div class="av-res" id="avRes" role="status" aria-live="polite" hidden></div>'+
     '<p class="av-msg" id="avMsg" hidden></p></div>';
   var $=function(id){return document.getElementById(id);};
   $("avDow").innerHTML=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(d){return '<div class="av-dow">'+d+'</div>';}).join("");
@@ -55,7 +68,7 @@
   var today=new Date();today.setHours(0,0,0,0);
   var ord=function(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
   var full=function(d){return d.toLocaleDateString("en-GB",{weekday:"long"})+" "+ord(d.getDate())+" "+MONTHS[d.getMonth()]+" "+d.getFullYear();};
-  var month=new Date(today.getFullYear(),today.getMonth(),1);
+  var month=new Date(today.getFullYear(),today.getMonth(),1), sel=null;
   var D={booked:new Set(),elope:new Set(),hol:new Set(),closed:[[11,24],[11,25],[11,26]],family:{},famDays:7,ready:false};
   var lastY=today.getFullYear()+3;
   function fill(){
@@ -81,9 +94,20 @@
     var y=month.getFullYear(),m=month.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),h="";
     for(var i=0;i<off;i++)h+='<div class="av-day empty" aria-hidden="true"></div>';
     for(var d=1;d<=n;d++){var dt=new Date(y,m,d),k=key(dt),s=status(dt,k),t=LABEL[s];
-      h+='<div class="av-day '+s+(k===key(today)?" today":"")+'" role="gridcell"'+(t?' title="'+t+'"':"")+' aria-label="'+full(dt)+(t?", "+t:"")+'">'+d+'</div>';}
+      // every future date looks the same until it's tapped; only the tapped date shows its colour
+      if(s&&s!=="past"){var shown=k===sel?s+" sel":"plain";
+        h+='<button type="button" class="av-day '+shown+(k===key(today)?" today":"")+'" role="gridcell" data-k="'+k+'" aria-label="'+full(dt)+(k===sel?", "+t:"")+'">'+d+'</button>';}
+      else h+='<div class="av-day '+s+(k===key(today)?" today":"")+'" role="gridcell" aria-label="'+full(dt)+'">'+d+'</div>';}
     $("avGrid").innerHTML=h;
+    [].forEach.call($("avGrid").querySelectorAll("[data-k]"),function(b){b.onclick=function(){sel=b.getAttribute("data-k");render();show();};});
     $("avLive").textContent=MONTHS[m]+" "+y;
+  }
+  function show(){
+    var r=$("avRes");if(!sel){r.hidden=true;return;}
+    var dt=new Date(sel+"T00:00:00"),s=status(dt,sel),yes=s==="avail"||s==="elope";
+    r.className="av-res "+(yes?"yes":"no");
+    r.innerHTML="<b>"+(s==="avail"?"This date is available":s==="elope"?"This date is available for an Elope":"Sorry, this date is spoken for")+"</b><span>"+full(dt)+(s==="elope"?". I already have a wedding on this day, so it depends on your ceremony time.":"")+"</span>";
+    r.hidden=false;
   }
   $("avPrev").onclick=function(){month=new Date(month.getFullYear(),month.getMonth()-1,1);render();};
   $("avNext").onclick=function(){month=new Date(month.getFullYear(),month.getMonth()+1,1);render();};
