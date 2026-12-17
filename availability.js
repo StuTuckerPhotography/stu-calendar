@@ -43,6 +43,7 @@
     ".stp-av .av-res b{display:block;font-size:17px;line-height:1.35}",
     ".stp-av .av-res span{display:block;font-size:13px;margin-top:4px}",
     ".stp-av .av-res.yes{background:var(--avail-bg);color:var(--avail)}",
+    ".stp-av .av-res span.av-nudge{margin-top:8px;padding-top:8px;border-top:1px solid rgba(62,90,68,.25);font-size:13px;color:var(--ink)}",
     ".stp-av .av-res.no{background:var(--booked-bg);color:var(--booked)}",
     ".stp-av .av-legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:14px;font-size:12px;color:var(--ink2)}",
     ".stp-av .av-legend span{display:inline-flex;align-items:center;gap:6px}",
@@ -102,11 +103,20 @@
     [].forEach.call($("avGrid").querySelectorAll("[data-k]"),function(b){b.onclick=function(){sel=b.getAttribute("data-k");render();show();};});
     $("avLive").textContent=MONTHS[m]+" "+y;
   }
+  // Gentle, true nudge for free dates within a year: most of Stu's couples book about 10 months before their wedding
+  // (median of the 75 couples who booked through the website form in 2026). Nothing is shown for dates further away.
+  var BOOK_AHEAD=10;
+  function nudge(dt){
+    var mo=Math.round((dt-today)/(864e5*30.44));
+    if(mo>12)return "";
+    var away=mo<1?"less than a month away":(mo<BOOK_AHEAD?"only ":"")+mo+(mo===1?" month away":" months away");
+    return '<span class="av-nudge">Most of my couples book around '+BOOK_AHEAD+' months before their wedding, and yours is '+away+'.</span>';
+  }
   function show(){
     var r=$("avRes");if(!sel){r.hidden=true;return;}
     var dt=new Date(sel+"T00:00:00"),s=status(dt,sel),yes=s==="avail"||s==="elope";
     r.className="av-res "+(yes?"yes":"no");
-    r.innerHTML="<b>"+(s==="avail"?"This date is available":s==="elope"?"This date is available for an Elope":"Sorry, this date is spoken for")+"</b><span>"+full(dt)+(s==="elope"?". I already have a wedding on this day, so it depends on your ceremony time.":"")+"</span>";
+    r.innerHTML="<b>"+(s==="avail"?"This date is available":s==="elope"?"This date is available for an Elope":"Sorry, this date is spoken for")+"</b><span>"+full(dt)+(s==="elope"?". I already have a wedding on this day, so it depends on your ceremony time.":"")+"</span>"+(yes?nudge(dt):"");
     r.hidden=false;
   }
   $("avPrev").onclick=function(){month=new Date(month.getFullYear(),month.getMonth()-1,1);render();};
