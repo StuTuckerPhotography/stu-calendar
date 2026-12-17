@@ -115,10 +115,13 @@
     var r=$("avRes");if(!sel){r.hidden=true;return;}
     var dt=new Date(sel+"T00:00:00"),s=status(dt,sel),open=s==="avail"||s==="elope";
     r.className="av-res "+(open?"ask":"no");
-    if(open){
+    if(s==="elope"){
+      r.innerHTML="<b>I already have an Elopement on this date</b><span>"+full(dt)+"</span>"+
+        "<span class=\"av-sub\">If you\u2019re planning an Elopement, depending on your timings I may be able to shoot for you. Unfortunately I can\u2019t take a full day booking on this date.</span>"+
+        "<a class=\"av-cta\" href=\""+FORM+"\">Get in touch</a>";
+    } else if(open){
       r.innerHTML="<b>Let\u2019s check this one together</b><span>"+full(dt)+"</span>"+
-        "<span class=\"av-sub\">"+(s==="elope"?"I already have a wedding on this day, so it depends on your timings. ":"")+
-        "Send me your details and I\u2019ll confirm your date and send you everything you need to know.</span>"+
+        "<span class=\"av-sub\">Send me your details and I\u2019ll confirm your date and send you everything you need to know.</span>"+
         "<a class=\"av-cta\" href=\""+FORM+"\">Get in touch</a>";
     } else {
       r.innerHTML="<b>Sorry, this date is spoken for</b><span>"+full(dt)+"</span>"+
