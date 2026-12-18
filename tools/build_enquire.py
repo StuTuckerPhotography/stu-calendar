@@ -33,7 +33,8 @@ js = r'''/* Stu Tucker Photography - "check your date" enquiry picker.
     // no "This date is available" above the packages
     swap("'<p class=\"bc-yes\" role=\"status\">This date is available</p>')+'<div class=\"bc-step\">Step 2 of 3","'')+'<div class=\"bc-step\">Step 2 of 3");
     // wording
-    swap("Pick your date to see if I'm available, then choose a package to see the price for that day.","Pick your date and a package to see your price. Send me your details and I'll let you know straight away if I'm free.");
+    swap("Pick your date to see if I'm available, then choose a package to see the price for that day.","");
+    swap(".stp-cal .lede{color:var(--ink-2);max-width:62ch;margin:10px 0 0}",".stp-cal .lede{color:var(--ink-2);max-width:62ch;margin:10px 0 0}.stp-cal .lede:empty{display:none}");
     swap("Tap your wedding date to check if I'm free","Tap your wedding date to get started");
     swap("Tap your wedding date to see if I\\u2019m free, then choose a package to see the price.","Tap your wedding date, then choose a package to see the price.");
     // work out the answer when they press send
