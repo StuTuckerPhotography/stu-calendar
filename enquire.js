@@ -48,8 +48,14 @@
 
   // Backup link under the date checker, to the Studio Ninja enquiry form on the contact page (Short Enquiry Form 2027)
   var BACKUP="https://app.studioninja.co/contactform/parser/0a800fc8-6fec-1a6e-816f-f1a4d89e0de9/0a800fe8-a27f-1c42-81a2-862f945b7ea5";
-  var fb=document.createElement("p");fb.id="stu-enq-backup";fb.style.cssText="text-align:center;margin:18px 0 0;font-family:Manrope,system-ui,-apple-system,sans-serif";
-  fb.innerHTML='<a href="'+BACKUP+'" target="_blank" rel="noopener" style="display:inline-block;padding:10px 18px;border:1px solid #CFC9BA;border-radius:999px;background:#fff;color:#373737;text-decoration:none;font-size:14px;font-weight:600">Form not working? Use this one</a>';
+  // Tapping it opens the Studio Ninja form right underneath (tap again to hide it); it never leaves the page.
+  var fb=document.createElement("div");fb.id="stu-enq-backup";fb.style.cssText="text-align:center;margin:18px auto 0;max-width:720px;font-family:Manrope,system-ui,-apple-system,sans-serif";
+  fb.innerHTML='<button type="button" id="stuEnqBackupBtn" aria-expanded="false" aria-controls="stuEnqBackupForm" style="display:inline-block;padding:10px 18px;border:1px solid #CFC9BA;border-radius:999px;background:#fff;color:#373737;font:600 14px Manrope,system-ui,-apple-system,sans-serif;cursor:pointer">Form not working? Use this one</button><div id="stuEnqBackupForm" hidden style="margin-top:16px;text-align:left"></div>';
+  fb.querySelector("button").onclick=function(){var btn=this,box=document.getElementById("stuEnqBackupForm"),open=box.hidden;
+    if(open&&!box.firstChild){box.innerHTML='<iframe id="sn-form-stuenq" src="'+BACKUP+'" title="Wedding enquiry form" height="700" scrolling="no" allowfullscreen style="min-width:100%;max-width:720px;width:100%;border:0;overflow:hidden;height:700px"></iframe>';
+      var rs=document.createElement("script");rs.type="text/javascript";rs.setAttribute("data-iframe-id","sn-form-stuenq");rs.src="https://app.studioninja.co/client-assets/form-render/assets/scripts/iframeResizer.js";box.appendChild(rs);}
+    box.hidden=!open;btn.setAttribute("aria-expanded",String(open));btn.textContent=open?"Hide this form":"Form not working? Use this one";
+    if(open&&box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"start"});};
   if(host.parentNode)host.parentNode.insertBefore(fb,host.nextSibling);
 
   fetch(SRC,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
