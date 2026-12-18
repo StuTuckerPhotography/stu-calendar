@@ -49,6 +49,12 @@ js = r'''/* Stu Tucker Photography - "check your date" enquiry picker.
     return js;
   }
 
+  // Backup link under the date checker, to the Studio Ninja enquiry form on the contact page (Short Enquiry Form 2027)
+  var BACKUP="https://app.studioninja.co/contactform/parser/0a800fc8-6fec-1a6e-816f-f1a4d89e0de9/0a800fe8-a27f-1c42-81a2-862f945b7ea5";
+  var fb=document.createElement("p");fb.id="stu-enq-backup";fb.style.cssText="text-align:center;margin:18px 0 0;font-family:Manrope,system-ui,-apple-system,sans-serif";
+  fb.innerHTML='<a href="'+BACKUP+'" target="_blank" rel="noopener" style="display:inline-block;padding:10px 18px;border:1px solid #CFC9BA;border-radius:999px;background:#fff;color:#373737;text-decoration:none;font-size:14px;font-weight:600">Form not working? Use this one</a>';
+  if(host.parentNode)host.parentNode.insertBefore(fb,host.nextSibling);
+
   fetch(SRC,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
     .then(function(js){(new Function(patch(js)))();})
     .catch(function(e){if(window.console)console.warn(e);if(!document.getElementById("bcGrid"))fail();});
