@@ -59,7 +59,7 @@ var STU_CALENDAR_ON=true;
   // Bespoke by the hour: price for each number of hours. Capped at 8 so it never undercuts Essentials (10 hrs) or Nostalgia (12 hrs).
   // Elope is not available on Fridays and Saturdays in peak season (April to October).
   // IN USE SWITCH: false = every date is greyed out and can't be tapped, and the calendar says it isn't in use (the dates still update behind the scenes). true = normal.
-  const CALENDAR_IN_USE=false;
+  const CALENDAR_IN_USE=true;
   const HIDE_UNTIL_CLICK=true;   // every future date looks the same until a couple taps it; the CRM copy shows all the colours (sync script sets this to false)
   const PEAK_MONTHS=[3,4,5,6,7,8,9];
   // ...until two months before the date: then, if it's still free, Elope can be booked.
