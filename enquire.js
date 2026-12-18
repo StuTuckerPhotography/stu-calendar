@@ -1,9 +1,12 @@
 /* Stu Tucker Photography - "check your date" enquiry picker.
    Every date looks the same (neutral). Couples pick a date, choose a package to see the price, fill in their details
-   and send. Only AFTER sending are they told whether the date is free:
-     available   -> "Good news, I'm available" and on to the thank-you page
-     unavailable -> "Sorry, this date is unavailable, I'll send you a recommendation"
+   and send. Only AFTER sending are they told the answer:
+     free date                      -> "Good news, I'm available", then on to the thank-you page
+     a day with one Elope already   -> Elope chosen: "I already have an Elopement on this date ... may be able to shoot for you"
+                                       other package: "... can't take a full day booking on this date" (+ recommendation)
+     booked / closed                -> "Sorry, this date is unavailable, I'll send you a recommendation"
    The enquiry email (Formspree, same as the booking calendar) says at the top which one they were told.
+   The CRM's "Date checker" tab shows the same messages (it uses the same wording, kept in step by hand: tools/enq_snip.py).
 
    Loaded by:  <div id="stu-calendar"></div><script src="https://stutuckerphotography.github.io/stu-calendar/enquire.js"></script>
 
@@ -15,6 +18,7 @@
   var host=document.getElementById("stu-calendar");
   if(!host){host=document.createElement("div");host.id="stu-calendar";var s=document.currentScript;if(s&&s.parentNode)s.parentNode.insertBefore(host,s);else document.body.appendChild(host);}
   var fail=function(){host.innerHTML='<p style="font-family:system-ui,sans-serif;text-align:center;color:#555">Sorry, the date checker isn\u2019t loading right now. Please email <a href="mailto:hello@stutuckerphotography.co.uk">hello@stutuckerphotography.co.uk</a> with your date and I\u2019ll get straight back to you.</p>';};
+  var STATUS="const _k=key(d),_shut=closed(d)||HOLIDAYS.has(_k)||famBlocked(_k,d),_bk=BOOKED.has(_k),_e1=_bk&&EL1.has(_k)&&!_shut,_st=_shut?\"no\":_e1?(p.name===\"ELOPE\"?\"elope\":\"elopefull\"):_bk?\"no\":\"yes\";const _subj={yes:\"AVAILABLE\",elope:\"ELOPE, check their ceremony time\",elopefull:\"ELOPE ONLY, can't do a full day\",no:\"BOOKED, send a recommendation\"}[_st];const _told={yes:\"Available\",elope:\"You already have an Elopement that day. They're planning an Elope, so it depends on their ceremony time\",elopefull:\"You already have an Elopement that day, so no full day. Told them an Elope may be possible depending on timings\",no:\"Unavailable. Told them you'll send a recommendation\"}[_st];const _nm=esc(v.first.trim()),_jf=\" so do keep an eye on your junk folder just in case.\";const _res={yes:`<p class=\"bc-yes\" role=\"status\">Good news, I'm available!</p><p class=\"bc-date\">${full(d)}</p><p class=\"bc-muted\">Thank you, ${_nm}. I'm free on your date and I'll be in touch personally by email very soon. I'll drop you a WhatsApp and text too so you know it's on its way,${_jf}</p>`,elope:`<p class=\"bc-yes\" role=\"status\">I already have an Elopement on this date</p><p class=\"bc-date\">${full(d)}</p><p class=\"bc-muted\">Thank you, ${_nm}. As you're planning an Elopement, depending on your timings I may be able to shoot for you. I'll be in touch personally very soon to check your ceremony time,${_jf}</p>`,elopefull:`<p class=\"bc-no\" role=\"status\">I already have an Elopement on this date</p><p class=\"bc-date\">${full(d)}</p><p class=\"bc-muted\">Thank you, ${_nm}. Unfortunately I can't take a full day booking on this date. If you're planning an Elopement, depending on your timings I may be able to shoot for you. I'll be in touch personally either way, with a recommendation for another photographer I trust if it isn't the right fit.</p>`,no:`<p class=\"bc-no\" role=\"status\">Sorry, this date is unavailable</p><p class=\"bc-date\">${full(d)}</p><p class=\"bc-muted\">Thank you so much for thinking of me, ${_nm}. I'm not available on your date, but I'll be in touch personally with a recommendation for another photographer I trust.</p>`}[_st];\n      ";
 
   // Each change is made exactly once; if calendar.js ever changes shape, nothing half-works: the fallback message shows instead.
   function patch(js){
@@ -29,20 +33,16 @@
     swap("Pick your date to see if I'm available, then choose a package to see the price for that day.","Pick your date and a package to see your price. Send me your details and I'll let you know straight away if I'm free.");
     swap("Tap your wedding date to check if I'm free","Tap your wedding date to get started");
     swap("Tap your wedding date to see if I\\u2019m free, then choose a package to see the price.","Tap your wedding date, then choose a package to see the price.");
-    // work out the answer when they press send (Elope on a date with one wedding already counts as available)
+    // work out the answer when they press send
     swap('try{const res=await fetch(FORMSPREE,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({\n          _subject:"New wedding enquiry',
-      'const _k=key(d),_ok=!(closed(d)||HOLIDAYS.has(_k)||famBlocked(_k,d)||(BOOKED.has(_k)&&!(EL1.has(_k)&&p.name==="ELOPE"))),_el=_ok&&BOOKED.has(_k);\n      try{const res=await fetch(FORMSPREE,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({\n          _subject:(_ok?"AVAILABLE":"BOOKED, send a recommendation")+" \\u00b7 New wedding enquiry');
-    swap('_subject:(_ok?"AVAILABLE":"BOOKED, send a recommendation")+" \\u00b7 New wedding enquiry: "+full(d)+" \\u00b7 "+plabel(p,r), _replyto:v.email.trim(),',
-      '_subject:(_ok?"AVAILABLE":"BOOKED, send a recommendation")+" \\u00b7 New wedding enquiry: "+full(d)+" \\u00b7 "+plabel(p,r), _replyto:v.email.trim(), "Told the couple":_ok?(_el?"Available for an Elope (you already have a wedding that day)":"Available"):"Unavailable, you\'ll send them a recommendation",');
+      STATUS+'try{const res=await fetch(FORMSPREE,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({\n          _subject:_subj+" \\u00b7 New wedding enquiry');
+    swap('_subject:_subj+" \\u00b7 New wedding enquiry: "+full(d)+" \\u00b7 "+plabel(p,r), _replyto:v.email.trim(),',
+      '_subject:_subj+" \\u00b7 New wedding enquiry: "+full(d)+" \\u00b7 "+plabel(p,r), _replyto:v.email.trim(), "Told the couple":_told,');
     // the message they see after sending
-    var a=js.indexOf('panel.innerHTML=\'<div class="bc-step">Enquiry sent</div><p class="bc-date">Thank you, \'+esc(v.first.trim())+\'!</p><p class="bc-muted">Your enquiry for <b>\'+full(d)+\'</b>');
-    var b=a<0?-1:js.indexOf("goThanks();",a);
-    if(a<0||b<0||js.indexOf('panel.innerHTML=\'<div class="bc-step">Enquiry sent</div><p class="bc-date">Thank you, \'+esc(v.first.trim())+\'!</p><p class="bc-muted">Your enquiry for',a+1)>=0)throw new Error("enquire patch: thank-you message not found");
-    js=js.slice(0,a)+
-      'track(_ok?"form/told-available":"form/told-unavailable",_ok?"Told available":"Told unavailable",true);'+
-      'if(_ok){panel.innerHTML=\'<div class="bc-step">Enquiry sent</div><p class="bc-yes" role="status">Good news, I\\\'m available!</p><p class="bc-date">\'+full(d)+\'</p><p class="bc-muted">Thank you, \'+esc(v.first.trim())+\'. I\\\'m free on your date\'+(_el?\' for an Elope, depending on your ceremony time,\':\'\')+\' and I\\\'ll be in touch personally by email very soon. I\\\'ll drop you a WhatsApp and text too so you know it\\\'s on its way, so do keep an eye on your junk folder just in case.</p>\';goThanks();}'+
-      'else{panel.innerHTML=\'<div class="bc-step">Enquiry sent</div><p class="bc-no" role="status">Sorry, this date is unavailable</p><p class="bc-date">\'+full(d)+\'</p><p class="bc-muted">Thank you so much for thinking of me, \'+esc(v.first.trim())+\'. I\\\'m not available on your date, but I\\\'ll be in touch personally with a recommendation for another photographer I trust.</p>\';}'+
-      js.slice(b+"goThanks();".length);
+    var start='panel.innerHTML=\'<div class="bc-step">Enquiry sent</div><p class="bc-date">Thank you, \'+esc(v.first.trim())+\'!</p><p class="bc-muted">Your enquiry for <b>\'+full(d)+\'</b>';
+    var a=js.indexOf(start), b=a<0?-1:js.indexOf("goThanks();",a);
+    if(a<0||b<0||js.indexOf(start,a+1)>=0)throw new Error("enquire patch: thank-you message not found");
+    js=js.slice(0,a)+'track("form/told-"+_st,"Told: "+_st,true);panel.innerHTML=\'<div class="bc-step">Enquiry sent</div>\'+_res;if(_st==="yes"||_st==="elope")goThanks();'+js.slice(b+"goThanks();".length);
     return js;
   }
 
