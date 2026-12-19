@@ -60,7 +60,7 @@
       pz.innerHTML='<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#FBE3E1"/><rect x="12" y="10.5" width="3.4" height="13" rx="1.2" fill="#B3261E"/><rect x="18.6" y="10.5" width="3.4" height="13" rx="1.2" fill="#B3261E"/></svg>';
       var pt=el("div");pt.appendChild(el("p","sp-pz-k","Editing paused"));
       pt.appendChild(el("p","sp-pz-h",P.back?"Back editing on "+longDay(P.back):"Taking a short break"));
-      pt.appendChild(el("p","sp-pz-p","I'm taking a little time away from my desk"+(P.back?" and will be back editing on "+longDay(P.back):"")+". Your place in the queue is safe and nothing is lost. Your progress will pick up again as soon as I'm back."));
+      pt.appendChild(el("p","sp-pz-p","I'm taking a little time away from my desk"+(P.back?" and will be back editing on "+longDay(P.back):"")+". Your progress will pick up again as soon as I'm back."));
       if(P.note)pt.appendChild(el("p","sp-pz-n",P.note));
       pz.appendChild(pt);box.appendChild(pz);}
     var f=el("input","sp-find");f.type="search";f.placeholder="Search your names, venue or wedding date";f.setAttribute("aria-label","Find your wedding");box.appendChild(f);
